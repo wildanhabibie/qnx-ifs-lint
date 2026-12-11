@@ -1,0 +1,11 @@
+[virtual=aarch64le,raw] .bootstrap = {
+    startup-bcm2711-rpi4 -v
+    PATH=/proc/boot LD_LIBRARY_PATH=/proc/boot procnto-smp-instr
+}
+[+script] .script = {
+    sensord &
+    ksh
+}
+libc.so
+sensord
+ksh

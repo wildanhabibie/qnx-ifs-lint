@@ -1,0 +1,22 @@
+# A buildfile with the mistakes people actually make when porting to QNX 8.0
+[virtual=armle-v7, raw] .bootstrap = {
+    startup-bcm2711-rpi4 -v
+    PATH=/proc/boot LD_LIBRARY_PATH=/lib procnto -v
+}
+
+[+script] .script = {
+    display_msg Booting...
+    waitfor /dev/ser1
+    devc-serminiuart -b115200 -e -F 0xfe215000,125 &
+    reopen /dev/ser1
+    [cpu=0x3] io-sock -m phy &
+    ksh
+    pidin
+}
+
+[perms=0855] ksh
+devc-serminiuart
+pidin
+ksh
+myapp = {
+echo missing brace

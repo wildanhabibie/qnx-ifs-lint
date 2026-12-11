@@ -1,0 +1,40 @@
+# Minimal QNX SDP 8.0 image for a Raspberry Pi 4 (aarch64le)
+[image=0x80000]
+[virtual=aarch64le,raw] .bootstrap = {
+    startup-bcm2711-rpi4 -v -D miniuart
+    PATH=/proc/boot:/bin:/usr/bin LD_LIBRARY_PATH=/proc/boot:/lib:/usr/lib procnto-smp-instr -v
+}
+
+[+script] .script = {
+    procmgr_symlink ../../proc/boot/ldqnx-64.so.2 /usr/lib/ldqnx-64.so.2
+    display_msg Welcome to QNX 8.0 on Raspberry Pi 4
+    slogger2 &
+    waitfor /dev/slog
+    devc-serminiuart -b115200 -c500000000 -e -F -u1 0xfe215000,125 &
+    waitfor /dev/ser1 4
+    reopen /dev/ser1
+    pipe &
+    random &
+    [+session] ksh &
+}
+
+[type=link] /bin/sh=/proc/boot/ksh
+[type=link] /tmp=/dev/shmem
+
+# runtime linker and libraries
+ldqnx-64.so.2
+libc.so
+libgcc_s.so.1
+libslog2.so
+libslog2parse.so
+libsecpol.so
+
+[data=c]
+[perms=0755] slogger2
+devc-serminiuart
+pipe
+random
+ksh
+ls
+cat
+pidin
